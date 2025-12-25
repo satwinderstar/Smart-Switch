@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>✅ ThingSpeak Toggle - CORS Fixed</title>
+
+<style>
+:root {
+  --switch-w: 200px;
+  --switch-h: 96px;
+  --padding: 10px;
+  --knob-size: calc(var(--switch-h) - var(--padding) * 2);
+  --travel: calc(var(--switch-w) - var(--padding) * 2 - var(--knob-size));
+  --red-color: #e74c3c;
+  --green-color: #27ae60;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #2c3e50, #34495e);
+  font-family: system-ui, sans-serif;
+  color: white;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+}
+
+.switches {
+  display: flex;
+  gap: 60px;
+}
+
+.switch-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.toggle-switch {
+  position: relative;
+  width: var(--switch-w);
+  height: var(--switch-h);
+  cursor: pointer;
+}
+
+.toggle-switch input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  z-index: 3;
+}
+
+.switch-frame {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--switch-h) / 2);
+  background: linear-gradient(145deg, #1a1a1a, #0a0a0a);
+  box-shadow: 
+    inset 3px 3px 8px rgba(255,255,255,0.1),
+    inset -3px -3px 8px rgba(0,0,0,0.8),
+    0 10px 20px rgba(0,0,0,0.3);
+}
+
+.color-track {
+  position: absolute;
+  inset: var(--padding);
+  border-radius: calc((var(--switch-h) - var(--padding) * 2) / 2);
+  background: linear-gradient(135deg, #ff6b6b, var(--red-color));
+  box-shadow: 
+    inset 0 4px 8px rgba(0,0,0,0.4),
+    inset 0 -2px 4px rgba(255,255,255,0.1);
+  transition: all 0.3s ease;
+}
+
+.toggle-switch input[type="checkbox"]:checked ~ .color-track {
+  background: linear-gradient(135deg, #2ecc71, var(--green-color)) !important;
+}
+
+.switch-labels {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 35px;
+  font-weight: 900;
+  font-size: 28px;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.label-off {
+  color: white;
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+
+.label-on {
+  color: white;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.toggle-switch input[type="checkbox"]:checked ~ .switch-labels .label-off {
+  opacity: 0;
+}
+
+.toggle-switch input[type="checkbox"]:checked ~ .switch-labels .label-on {
+  opacity: 1;
+}
+
+.switch-knob {
+  position: absolute;
+  top: var(--padding);
+  left: var(--padding);
+  width: var(--knob-size);
+  height: var(--knob-size);
+  border-radius: 50%;
+  background: 
+    radial-gradient(circle at 30% 30%, #777, #333),
+    linear-gradient(145deg, #555, #222);
+  box-shadow: 
+    0 8px 16px rgba(0,0,0,0.4),
+    inset 0 2px 4px rgba(255,255,255,0.2),
+    inset 0 -2px 4px rgba(0,0,0,0.4);
+  transition: transform 0.3s ease;
+  z-index: 2;
+}
+
+.switch-knob::before {
+  content: '';
+  position: absolute;
+  top: 15%;
+  left: 20%;
+  width: 35%;
+  height: 25%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255,255,255,0.6), transparent);
+  filter: blur(1px);
+}
+
+.switch-knob::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 25%;
+  width: 4px;
+  height: 50%;
+  background: #333;
+  border-radius: 2px;
+  transform: translateY(-50%);
+  box-shadow: -8px 0 #333, 8px 0 #333, -16px 0 #333, 16px 0 #333;
+}
+
+.toggle-switch input[type="checkbox"]:checked ~ .switch-knob {
+  transform: translateX(var(--travel));
+}
+
+.toggle-switch:hover .switch-knob {
+  filter: brightness(1.1);
+}
+
+.switch-status {
+  margin-top: 15px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #f39c12;
+  text-align: center;
+  min-height: 24px;
+}
+
+.progress-section {
+  margin-top: 30px;
+  text-align: center;
+}
+
+.progress-bar {
+  width: 300px;
+  height: 10px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 5px;
+  margin: 10px auto;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #3498db, #2980b9);
+  transition: width 0.9s linear;
+}
+
+.status-msg {
+  font-size: 18px;
+  font-weight: 600;
+  color: #2ecc71;
+  margin-top: 10px;
+  min-height: 27px;
+}
+
+.debug-info {
+  margin-top: 20px;
+  padding: 15px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 8px;
+  font-size: 12px;
+  color: #95a5a6;
+  max-width: 500px;
+  text-align: left;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h1 style="font-size: 32px; margin-bottom: 20px;">
+    🎚️ ThingSpeak Toggle Switches
+  </h1>
+  
+  <div class="switches">
+    <div class="switch-container">
+      <label class="toggle-switch">
+        <input type="checkbox" id="switch1">
+        <div class="switch-frame"></div>
+        <div class="color-track"></div>
+        <div class="switch-labels">
+          <span class="label-on">ON</span>
+          <span class="label-off">OFF</span>
+        </div>
+        <div class="switch-knob"></div>
+      </label>
+      <div id="status1" class="switch-status">⏳ Loading...</div>
+    </div>
+    
+    <div class="switch-container">
+      <label class="toggle-switch">
+        <input type="checkbox" id="switch2">
+        <div class="switch-frame"></div>
+        <div class="color-track"></div>
+        <div class="switch-labels">
+          <span class="label-on">ON</span>
+          <span class="label-off">OFF</span>
+        </div>
+        <div class="switch-knob"></div>
+      </label>
+      <div id="status2" class="switch-status">⏳ Loading...</div>
+    </div>
+  </div>
+  
+  <div class="progress-section">
+    <div class="progress-bar">
+      <div id="progressBar" class="progress-fill"></div>
+    </div>
+    <div id="clockTime" style="color: #3498db; font-weight: 700;"></div>
+    <div id="statusMessage" class="status-msg">Initializing...</div>
+  </div>
+  
+  <!-- Debug Info -->
+  <div class="debug-info" id="debugInfo">
+    🔍 Debug Console:<br>
+    <span id="debugText">Starting...</span>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════
+// SETTINGS - ⭐ ਆਪਣੀ Channel ID ਅਤੇ API Keys ਇੱਥੇ ਭਰੋ
+// ════════════════════════════════════════════════════════════════
+const SETTINGS = {
+  channelId: "3044930",              // ਤੁਹਾਡੀ channel ID
+  readKey: "Z02SIIHAL4CHWFH5",       // Read API key
+  writeKey: "MUS722GJ4HA075ZG",      // Write API key
+  cooldownTime: 15000                // 15 ਸਕਿੰਟ
+};
+
+// DOM Elements
+const switch1 = document.getElementById('switch1');
+const switch2 = document.getElementById('switch2');
+const status1 = document.getElementById('status1');
+const status2 = document.getElementById('status2');
+const progressBar = document.getElementById('progressBar');
+const clockTime = document.getElementById('clockTime');
+const statusMessage = document.getElementById('statusMessage');
+const debugText = document.getElementById('debugText');
+
+// State tracking
+let switchData = {
+  1: { lastOn: Date.now(), lastOff: Date.now() },
+  2: { lastOn: Date.now(), lastOff: Date.now() }
+};
+
+let cooldownEnd = 0;
+let timers = {};
+
+// ════════════════════════════════════════════════════════════════
+// DEBUG FUNCTION - Console ਵਿੱਚ messages
+// ════════════════════════════════════════════════════════════════
+function debug(msg) {
+  console.log(msg);
+  debugText.innerHTML = msg + '<br>' + debugText.innerHTML.split('<br>').slice(0, 5).join('<br>');
+}
+
+// ════════════════════════════════════════════════════════════════
+// LOAD SWITCH STATE - Server ਤੋਂ data ਪੜ੍ਹੋ
+// ════════════════════════════════════════════════════════════════
+async function loadSwitchState(switchNum) {
+  try {
+    debug(`📡 Loading switch ${switchNum}...`);
+    
+    // ⭐ Simple API call - last value only
+    const url = `https://api.thingspeak.com/channels/${SETTINGS.channelId}/fields/${switchNum}/last.json`;
+    
+    debug(`🌐 URL: ${url}`);
+    
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json'
+      }
+    });
+    
+    debug(`📥 Response status: ${response.status}`);
+    
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    }
+    
+    const data = await response.json();
+    debug(`✅ Data received: ${JSON.stringify(data)}`);
+    
+    // Set switch state
+    const value = data[`field${switchNum}`];
+    const switchEl = document.getElementById(`switch${switchNum}`);
+    const statusEl = document.getElementById(`status${switchNum}`);
+    
+    if (value !== null && value !== undefined) {
+      switchEl.checked = value === "1" || value === 1;
+      statusEl.textContent = switchEl.checked ? '🟢 ON (Server)' : '🔴 OFF (Server)';
+      debug(`✔️ Switch ${switchNum} set to: ${switchEl.checked ? 'ON' : 'OFF'}`);
+    } else {
+      statusEl.textContent = '⚠️ No data';
+      debug(`⚠️ No data for switch ${switchNum}`);
+    }
+    
+  } catch (error) {
+    debug(`❌ Error switch ${switchNum}: ${error.message}`);
+    console.error(`Error loading switch ${switchNum}:`, error);
+    document.getElementById(`status${switchNum}`).textContent = '❌ Error';
+  }
+}
+
+// ════════════════════════════════════════════════════════════════
+// INITIALIZE - Page load 'ਤੇ
+// ════════════════════════════════════════════════════════════════
+async function initializeSwitches() {
+  try {
+    debug('🚀 Initializing switches...');
+    setStatus('Loading data...', '#f39c12');
+    
+    // Load both switches
+    await loadSwitchState(1);
+    await loadSwitchState(2);
+    
+    setStatus('Ready ✔️', '#2ecc71');
+    debug('✅ Initialization complete!');
+    
+  } catch (error) {
+    debug(`❌ Init error: ${error.message}`);
+    setStatus('Initialization failed', '#e74c3c');
+  }
+}
+
+// ════════════════════════════════════════════════════════════════
+// HANDLE SWITCH CHANGE - User click
+// ════════════════════════════════════════════════════════════════
+async function handleSwitchChange(switchNum, isOn) {
+  debug(`🖱️ Switch ${switchNum} clicked: ${isOn ? 'ON' : 'OFF'}`);
+  
+  if (Date.now() < cooldownEnd) {
+    debug('⏳ Cooldown active, ignoring click');
+    return;
+  }
+  
+  try {
+    const value = isOn ? 1 : 0;
+    const url = `https://api.thingspeak.com/update?api_key=${SETTINGS.writeKey}&field${switchNum}=${value}`;
+    
+    debug(`📤 Sending update...`);
+    
+    const response = await fetch(url);
+    const result = await response.text();
+    
+    debug(`📨 Server response: ${result}`);
+    
+    if (result === '0') {
+      setStatus('⚠️ Rate limit!', '#e74c3c');
+      debug('⚠️ Rate limit reached');
+      return;
+    }
+    
+    setStatus(`✔️ Entry #${result}`, '#2ecc71');
+    debug(`✅ Update successful: Entry #${result}`);
+    startCooldown();
+    
+  } catch (error) {
+    debug(`❌ Update error: ${error.message}`);
+    setStatus('Network error', '#e74c3c');
+  }
+}
+
+// ════════════════════════════════════════════════════════════════
+// COOLDOWN TIMER
+// ════════════════════════════════════════════════════════════════
+function startCooldown() {
+  if (timers.cooldown) clearInterval(timers.cooldown);
+  
+  cooldownEnd = Date.now() + SETTINGS.cooldownTime;
+  progressBar.style.width = '100%';
+  
+  timers.cooldown = setInterval(() => {
+    const remaining = Math.max(0, Math.ceil((cooldownEnd - Date.now()) / 1000));
+    const percent = (remaining / 15) * 100;
+    
+    progressBar.style.width = `${percent}%`;
+    clockTime.textContent = remaining > 0 ? `⏱️ ${remaining}s remaining` : '';
+    
+    if (remaining === 0) {
+      clearInterval(timers.cooldown);
+      setStatus('Ready ✔️', '#2ecc71');
+    }
+  }, 1000);
+}
+
+// ════════════════════════════════════════════════════════════════
+// STATUS MESSAGE
+// ════════════════════════════════════════════════════════════════
+function setStatus(message, color) {
+  statusMessage.textContent = message;
+  statusMessage.style.color = color;
+}
+
+// ════════════════════════════════════════════════════════════════
+// EVENT LISTENERS
+// ════════════════════════════════════════════════════════════════
+switch1.addEventListener('change', function() {
+  handleSwitchChange(1, this.checked);
+});
+
+switch2.addEventListener('change', function() {
+  handleSwitchChange(2, this.checked);
+});
+
+// ════════════════════════════════════════════════════════════════
+// START ON LOAD
+// ════════════════════════════════════════════════════════════════
+window.addEventListener('load', function() {
+  debug('🌟 Page loaded, starting initialization...');
+  initializeSwitches();
+});
+</script>
+</body>
+</html>
